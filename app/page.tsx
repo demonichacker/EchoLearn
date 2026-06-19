@@ -24,238 +24,208 @@ import {
   Sun, 
   Moon, 
   FileText,
-  X,
-  ChevronDown
+  Zap,
+  BookMarked
 } from 'lucide-react'
 
 export default function Home() {
   const { theme, toggleTheme } = useTheme()
   const [courses, setCourses] = useState<Course[]>([])
   const [materials, setMaterials] = useState<Material[]>([])
-  const [faculties, setFaculties] = useState<Faculty[]>([])
-  const [departments, setDepartments] = useState<Department[]>([])
-  const [lecturers, setLecturers] = useState<Lecturer[]>([])
-
-  // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [showFilters, setShowFilters] = useState(false)
   
-  // Modal Previewer State
   const [previewMaterial, setPreviewMaterial] = useState<Material | null>(null)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [lecturers, setLecturers] = useState<Lecturer[]>([])
 
   useEffect(() => {
     setCourses(getCourses())
     setMaterials(getMaterials())
-    setFaculties(getFaculties())
-    setDepartments(getDepartments())
     setLecturers(getLecturers())
   }, [])
 
-  // Get all unique tags from courses
-  const allTags = Array.from(new Set(courses.map(c => c.code)))
-
-  // Filter materials based on search and tags
-  const filteredMaterials = materials.filter(material => {
-    const course = courses.find(c => c.id === material.courseId)
-    const matchesSearch = searchQuery === '' || 
-      material.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      material.fileName.toLowerCase().includes(searchQuery.toLowerCase())
-    
-    const matchesTags = selectedTags.length === 0 || 
-      (course && selectedTags.includes(course.code))
-    
-    return matchesSearch && matchesTags
-  })
-
-  const toggleTag = (tag: string) => {
-    setSelectedTags(prev => 
-      prev.includes(tag) 
-        ? prev.filter(t => t !== tag)
-        : [...prev, tag]
-    )
-  }
+  const filteredMaterials = materials.filter(m =>
+    m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    m.description?.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   const handleDownload = (material: Material) => {
     downloadMaterialFile(material)
-    setMaterials(getMaterials())
-  }
-
-  const triggerPreview = (material: Material) => {
-    setPreviewMaterial(material)
-    setIsPreviewOpen(true)
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Minimal Top Bar */}
-      <nav className="sticky top-0 z-40 bg-background border-b border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" />
-            <span className="font-bold text-sm tracking-tight">MindFlow</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/admin" className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg hover:bg-muted">
-              Admin
-            </Link>
-            <button 
-              onClick={toggleTheme} 
-              className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-all"
-            >
-              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-            </button>
+    <div className="min-h-screen" style={{background: 'linear-gradient(135deg, var(--background) 0%, oklch(0.92 0.04 60) 100%)'}}>
+      {/* Retro Header */}
+      <header className="sticky top-0 z-40 border-b-4 border-primary" style={{background: 'var(--primary)'}}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="text-4xl font-black" style={{color: 'var(--primary-foreground)'}}>
+                ◆
+              </div>
+              <div>
+                <h1 className="text-3xl font-black tracking-wider" style={{color: 'var(--primary-foreground)'}}>
+                  ECHOLEARN
+                </h1>
+                <p className="text-xs font-bold tracking-widest opacity-80" style={{color: 'var(--primary-foreground)'}}>
+                  LEARNING HUB
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <Link 
+                href="/admin"
+                className="px-5 py-2 font-bold text-sm border-2 border-current hover:shadow-lg transition-all transform hover:scale-105"
+                style={{
+                  background: 'var(--primary-foreground)',
+                  color: 'var(--primary)',
+                  borderColor: 'var(--primary-foreground)'
+                }}
+              >
+                ADMIN
+              </Link>
+              <button 
+                onClick={toggleTheme}
+                className="p-2 font-bold border-2 border-current hover:shadow-lg transition-all"
+                style={{
+                  background: 'var(--primary-foreground)',
+                  color: 'var(--primary)',
+                  borderColor: 'var(--primary-foreground)'
+                }}
+              >
+                {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+              </button>
+            </div>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        
-        {/* Header Section */}
-        <div className="mb-10">
-          <h1 className="text-5xl font-black tracking-tighter mb-3">
-            Materials Library
-          </h1>
-          <p className="text-lg text-muted-foreground font-light max-w-lg">
-            Explore and download course materials, lecture notes, and study resources.
-          </p>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        {/* Hero Section */}
+        <div className="mb-16 text-center">
+          <div className="inline-block border-4 border-primary px-8 py-6 mb-8 transform -rotate-1 hover:rotate-0 transition-transform">
+            <h2 className="text-5xl font-black tracking-wider mb-2" style={{color: '#000000'}}>
+              EXPLORE
+            </h2>
+            <p className="text-xl font-bold" style={{color: '#000000'}}>
+              Your Complete Learning Library
+            </p>
+          </div>
+          <div className="text-6xl font-black opacity-20 tracking-wider">★ ✦ ◆ ★ ✦ ◆</div>
         </div>
 
-        {/* Search Bar */}
-        <div className="mb-8">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        {/* Search Bar - Retro Style */}
+        <div className="mb-12">
+          <div className="relative transform -rotate-1 hover:rotate-0 transition-transform">
+            <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+              <Search className="h-6 w-6" style={{color: 'var(--primary)'}} strokeWidth={3} />
+            </div>
             <input
               type="text"
-              placeholder="Search materials..."
+              placeholder="SEARCH MATERIALS..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 text-base bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+              className="w-full pl-14 pr-4 py-4 border-4 border-primary font-bold text-lg tracking-wider focus:outline-none focus:shadow-lg transition-all"
+              style={{
+                background: 'var(--card)',
+                color: '#000000',
+                borderColor: 'var(--primary)'
+              }}
             />
           </div>
         </div>
 
-        {/* Tag Filters */}
-        <div className="mb-10">
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-3"
-          >
-            Filter by Course
-            <ChevronDown className={`h-4 w-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
-          </button>
-          
-          {showFilters && (
-            <div className="flex flex-wrap gap-2 mb-6 pb-6 border-b border-border">
-              {allTags.map(tag => (
-                <button
-                  key={tag}
-                  onClick={() => toggleTag(tag)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
-                    selectedTags.includes(tag)
-                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                      : 'bg-muted border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Active Tags Display */}
-          {selectedTags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-6">
-              {selectedTags.map(tag => (
-                <div 
-                  key={tag}
-                  className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3 py-1.5 text-xs font-semibold text-primary"
-                >
-                  {tag}
-                  <button
-                    onClick={() => toggleTag(tag)}
-                    className="ml-1 hover:bg-primary/20 rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Materials Grid */}
-        {filteredMaterials.length > 0 ? (
-          <div className="grid gap-5">
-            {filteredMaterials.map((material) => {
+        {/* Materials Grid - Retro Card Style */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredMaterials.length > 0 ? (
+            filteredMaterials.map((material, idx) => {
               const course = courses.find(c => c.id === material.courseId)
               const lecturer = course ? lecturers.find(l => l.id === course.lecturerId) : null
+              const isRotated = idx % 2 === 1
 
               return (
                 <div
                   key={material.id}
-                  className="group bg-card border border-border hover:border-primary/50 rounded-lg p-6 transition-all duration-200 hover:shadow-md"
+                  className={`border-4 border-primary p-6 hover:shadow-2xl transition-all transform hover:scale-105 cursor-pointer ${isRotated ? 'rotate-1' : '-rotate-1'} hover:rotate-0`}
+                  style={{
+                    background: idx % 3 === 0 ? 'oklch(0.88 0.06 50)' : idx % 3 === 1 ? 'oklch(0.92 0.04 70)' : 'oklch(0.9 0.05 60)',
+                  }}
                 >
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="inline-block text-xs font-bold font-mono bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20">
-                          {course?.code || 'UNKNOWN'}
-                        </span>
-                        <span className="text-xs text-muted-foreground font-semibold">
-                          {material.fileSize}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-bold text-card-foreground group-hover:text-primary transition-colors mb-1 line-clamp-2">
-                        {material.title}
-                      </h3>
-                      {material.description && (
-                        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                          {material.description}
-                        </p>
-                      )}
-                      <div className="text-xs text-muted-foreground space-y-0.5">
-                        <div>Instructor: <span className="font-semibold text-foreground">{lecturer?.name || 'TBA'}</span></div>
-                        <div>Downloads: <span className="font-semibold text-foreground">{material.downloadCount}</span></div>
-                      </div>
+                  {/* Badge */}
+                  <div className="inline-block px-3 py-1 border-2 border-primary font-bold text-xs tracking-widest mb-3 transform -rotate-3" style={{color: 'var(--primary)', background: 'var(--primary-foreground)'}}>
+                    {course?.code || 'MATERIAL'}
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="text-lg font-black tracking-wider mb-2" style={{color: '#000000'}}>
+                    {material.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-sm font-bold mb-3 opacity-100 line-clamp-2" style={{color: '#000000'}}>
+                    {material.description || 'Learning material'}
+                  </p>
+
+                  {/* Instructor */}
+                  {lecturer && (
+                    <div className="text-xs font-bold mb-4 pb-3 border-b-2 border-primary border-dashed" style={{color: '#000000'}}>
+                      By <span style={{color: '#000000'}}>{lecturer.name}</span>
                     </div>
-                    
-                    <div className="flex gap-2 shrink-0">
+                  )}
+
+                  {/* Footer with buttons */}
+                  <div className="flex items-center justify-between">
+                    <div className="text-xs font-bold" style={{color: '#000000'}}>
+                      📥 {material.downloadCount}
+                    </div>
+                    <div className="flex gap-2">
                       <button
-                        onClick={() => triggerPreview(material)}
-                        className="p-2.5 bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground rounded-lg transition-all"
+                        onClick={() => {
+                          setPreviewMaterial(material)
+                          setIsPreviewOpen(true)
+                        }}
+                        className="p-2 font-bold border-2 border-primary hover:shadow-lg transition-all transform hover:scale-110"
+                        style={{background: 'var(--primary-foreground)', color: 'var(--primary)', borderColor: 'var(--primary)'}}
                         title="Preview"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDownload(material)}
-                        className="px-4 py-2.5 bg-primary text-primary-foreground font-semibold text-sm rounded-lg hover:bg-primary/90 transition-all flex items-center gap-2"
+                        className="p-2 font-bold border-2 border-primary hover:shadow-lg transition-all transform hover:scale-110"
+                        style={{background: 'var(--primary)', color: 'var(--primary-foreground)', borderColor: 'var(--primary)'}}
+                        title="Download"
                       >
                         <Download className="h-4 w-4" />
-                        <span className="hidden sm:inline">Download</span>
                       </button>
                     </div>
                   </div>
                 </div>
               )
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-            <h3 className="text-lg font-semibold mb-1">No materials found</h3>
-            <p className="text-muted-foreground">Try adjusting your search or filters</p>
-          </div>
-        )}
+            })
+          ) : (
+            <div className="col-span-full text-center py-16">
+              <BookMarked className="h-16 w-16 mx-auto mb-4 opacity-30" />
+              <p className="text-xl font-bold" style={{color: '#000000'}}>NO MATERIALS FOUND</p>
+              <p className="text-sm opacity-60" style={{color: '#000000'}}>Try a different search query</p>
+            </div>
+          )}
+        </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border mt-16 py-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs text-muted-foreground">
-          <p>MindFlow © 2026</p>
+      {/* Retro Footer */}
+      <footer className="border-t-4 border-primary mt-20" style={{background: 'var(--primary)'}}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 text-center">
+          <h3 className="text-2xl font-black tracking-wider mb-2" style={{color: 'var(--primary-foreground)'}}>
+            ECHOLEARN
+          </h3>
+          <p className="text-sm font-bold tracking-widest opacity-80" style={{color: 'var(--primary-foreground)'}}>
+            © 2026 • ECHOLEARN PLATFORM • ALL RIGHTS RESERVED
+          </p>
+          <div className="mt-4 text-2xl tracking-widest" style={{color: 'var(--primary-foreground)'}}>
+            ◆ ✦ ★ ◆ ✦ ★ ◆
+          </div>
         </div>
       </footer>
 
@@ -263,19 +233,8 @@ export default function Home() {
       {previewMaterial && (
         <PDFPreviewer
           isOpen={isPreviewOpen}
-          onClose={() => {
-            setIsPreviewOpen(false)
-            setPreviewMaterial(null)
-          }}
           material={previewMaterial}
-          courseCode={courses.find(c => c.id === previewMaterial.courseId)?.code}
-          lecturerName={
-            (() => {
-              const course = courses.find(c => c.id === previewMaterial.courseId)
-              const lecturer = course ? lecturers.find(l => l.id === course.lecturerId) : null
-              return lecturer?.name
-            })()
-          }
+          onClose={() => setIsPreviewOpen(false)}
         />
       )}
     </div>

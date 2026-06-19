@@ -1,4 +1,4 @@
-// MindFlow Local Storage Database Utility
+// EchoLearn Local Storage Database Utility
 
 export interface Faculty {
   id: string

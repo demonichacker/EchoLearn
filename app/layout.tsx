@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'MindFlow - Learning Materials Hub',
+  title: 'EchoLearn - Interactive Learning Platform',
   description: 'Smart learning platform with organized materials, notes, and educational resources.',
   generator: 'v0.app',
   icons: {
